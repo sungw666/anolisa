@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tokenless response compression hook for Cosh-NG, Claude Code, Qoder, and OpenCode.
+"""Tokenless response compression hook for supported Agent runtimes.
 
 Reads a PostToolUse JSON from stdin, compresses the tool response
 via ``tokenless compress-response``, then optionally re-encodes to TOON
@@ -34,6 +34,10 @@ Output contract per agent:
   - opencode: the adapter translates ``updatedToolOutput`` to OpenCode's
     mutable ``tool.execute.after`` output. ``additionalContext`` remains
     reserved for additive readiness and environment diagnostics.
+  - codebuddy: CodeBuddy Code CLI supports model-visible replacement through
+    ``hookSpecificOutput.updatedToolOutput``. Structured replacements are
+    serialized as compact JSON strings to match CodeBuddy's ToolResult
+    ``content`` field; compressed data is never appended to the original.
   - cosh-ng: the compressed payload replaces the response via
     ``hookSpecificOutput.updatedToolResponse``.  Extract only ``llmContent``
     from wrapped responses; never include ``returnDisplay``.  Keep
@@ -88,6 +92,7 @@ _CLAUDE_AGENT_ID = "claude-code"
 _CLAUDE_MIN_REPLACE_VERSION = (2, 1, 121)
 _QODER_AGENT_ID = "qoder-cli"
 _OPENCODE_AGENT_ID = "opencode"
+_CODEBUDDY_AGENT_ID = "codebuddy"
 
 # Cache for `claude --version`, keyed on binary path+mtime+size so upgrades
 # invalidate it. Hooks run as a fresh process per tool call and spawning the
@@ -301,6 +306,32 @@ def main() -> None:
 
     # The model-visible content we will compress
     model_visible_before = llm_content if llm_content is not None else tool_response_raw
+    replacement_response_raw = tool_response_raw
+
+    # CodeBuddy MCP text results arrive as a content block rather than as the
+    # text itself: {"type":"text","text":"<JSON>"}. Unwrap only when the
+    # inner text is genuinely structured JSON. updatedToolOutput replaces the
+    # model-visible ToolResult.content, so the replacement source is the inner
+    # string rather than the MCP content-block envelope.
+    codebuddy_text_block = None
+    if agent_id == _CODEBUDDY_AGENT_ID:
+        if isinstance(tool_response_raw, dict):
+            codebuddy_text_block = tool_response_raw
+        elif (
+            isinstance(tool_response_raw, list)
+            and len(tool_response_raw) == 1
+            and isinstance(tool_response_raw[0], dict)
+        ):
+            codebuddy_text_block = tool_response_raw[0]
+    if (
+        isinstance(codebuddy_text_block, dict)
+        and codebuddy_text_block.get("type") == "text"
+        and isinstance(codebuddy_text_block.get("text"), str)
+    ):
+        codebuddy_text = codebuddy_text_block["text"]
+        if isinstance(try_parse_json(codebuddy_text), (dict, list)):
+            model_visible_before = codebuddy_text
+            replacement_response_raw = codebuddy_text
 
     # 8. Skip skill files (YAML frontmatter)
     if isinstance(model_visible_before, str) and is_skill_file(model_visible_before):
@@ -308,10 +339,17 @@ def main() -> None:
 
     # 9. Normalize response
     if isinstance(model_visible_before, str):
-        unwrapped = unwrap_string_json(model_visible_before)
-        if not unwrapped:
-            skip()  # Plain text, not JSON
-        tool_response = unwrapped
+        # Some runtimes (notably CodeBuddy MCP tools) expose structured tool
+        # output as direct JSON text, while others JSON-encode that text one
+        # more time. Accept both forms, but continue to reject plain text.
+        direct_parsed = try_parse_json(model_visible_before)
+        if isinstance(direct_parsed, (dict, list)):
+            tool_response = model_visible_before
+        else:
+            unwrapped = unwrap_string_json(model_visible_before)
+            if not unwrapped:
+                skip()  # Plain text, not JSON
+            tool_response = unwrapped
     elif isinstance(model_visible_before, (dict, list)):
         tool_response = json.dumps(model_visible_before, separators=(",", ":"))
     else:
@@ -416,10 +454,16 @@ def main() -> None:
 
     # 17. Build response — dispatch by agent runtime.
     #
-    # Claude Code, Qoder, and OpenCode support real tool-output replacement. Keep
+    # Claude Code, Qoder, OpenCode, and CodeBuddy support real tool-output
+    # replacement. Keep
     # additionalContext for additive diagnostics only; using it for compressed
     # data would leave the original result in context and increase token use.
-    if agent_id in {_CLAUDE_AGENT_ID, _QODER_AGENT_ID, _OPENCODE_AGENT_ID}:
+    if agent_id in {
+        _CLAUDE_AGENT_ID,
+        _QODER_AGENT_ID,
+        _OPENCODE_AGENT_ID,
+        _CODEBUDDY_AGENT_ID,
+    }:
         if agent_id == _CLAUDE_AGENT_ID and not _claude_supports_replacement():
             warn(
                 "Claude Code < 2.1.121 (or version unknown): "
@@ -428,7 +472,7 @@ def main() -> None:
             _emit_attribution_or_skip(env_attribution)
 
         replace, updated_output = _build_replacement_output(
-            tool_response_raw,
+            replacement_response_raw,
             tool_response,
             compressed,
             final_output,
@@ -437,9 +481,12 @@ def main() -> None:
         if not replace:
             _emit_attribution_or_skip(env_attribution)
 
-        # Qoder validates updatedToolOutput as a string even when the original
-        # tool response is structured. Preserve the compact schema as JSON text.
-        if agent_id == _QODER_AGENT_ID and not isinstance(updated_output, str):
+        # Qoder validates updatedToolOutput as a string. CodeBuddy assigns the
+        # replacement to ToolResult.content, which is also model-visible text.
+        # Preserve a structured compact response as JSON text in both runtimes.
+        if agent_id in {_QODER_AGENT_ID, _CODEBUDDY_AGENT_ID} and not isinstance(
+            updated_output, str
+        ):
             updated_output = json.dumps(
                 updated_output, separators=(",", ":"), ensure_ascii=False
             )

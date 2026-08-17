@@ -1,0 +1,10 @@
+{
+  "name": "tokenless",
+  "version": "0.7.5",
+  "description": "ANOLISA Tokenless for CodeBuddy — RTK, response/TOON compression, Stash, and Tool Ready",
+  "hooks": "hooks/hooks.json",
+  "author": { "name": "ANOLISA" },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alibaba/anolisa/tree/main/src/tokenless",
+  "keywords": ["token-optimization", "rtk", "response-compression", "toon", "tool-ready", "codebuddy"]
+}

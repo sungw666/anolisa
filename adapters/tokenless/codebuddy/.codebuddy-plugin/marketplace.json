@@ -1,0 +1,13 @@
+{
+  "name": "anolisa-tokenless",
+  "owner": { "name": "ANOLISA" },
+  "plugins": [
+    {
+      "name": "tokenless",
+      "version": "0.7.5",
+      "source": "./",
+      "description": "ANOLISA Tokenless for CodeBuddy — RTK, response/TOON compression, Stash, and Tool Ready",
+      "category": "productivity"
+    }
+  ]
+}

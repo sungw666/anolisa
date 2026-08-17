@@ -95,6 +95,22 @@
         "uninstall": "codex/scripts/uninstall.sh"
       }
     },
+    "codebuddy": {
+      "compatibleVersions": ">=1.16.0",
+      "capabilities": {
+        "hooks": [
+          "tool-ready",
+          "rewrite",
+          "compress-response",
+          "compress-toon"
+        ]
+      },
+      "actions": {
+        "detect":    "codebuddy/scripts/detect.sh",
+        "install":   "codebuddy/scripts/install.sh",
+        "uninstall": "codebuddy/scripts/uninstall.sh"
+      }
+    },
     "opencode": {
       "compatibleVersions": ">=1.0.0",
       "capabilities": {

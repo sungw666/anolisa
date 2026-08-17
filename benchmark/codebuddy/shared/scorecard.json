@@ -1,0 +1,18 @@
+{
+  "quality_scale": {
+    "0": "Command failed or output is unusable.",
+    "1": "Only part of the task evidence remains.",
+    "2": "The task can be completed with a minor omission.",
+    "3": "All evidence required by this benchmark task remains."
+  },
+  "acceptance": {
+    "minimum_average_quality": 2.8,
+    "minimum_tool_token_savings_pct": 20,
+    "maximum_failed_tasks": 0
+  },
+  "notes": [
+    "This score measures whether compressed tool output retains the evidence needed by the task; it is not an LLM answer-quality score.",
+    "CodeBuddy model input/output token totals must be supplied separately if the product exposes them.",
+    "Overall agent saving is approximately tool-output saving multiplied by the tool-output share of the full session."
+  ]
+}

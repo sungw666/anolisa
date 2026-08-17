@@ -19,6 +19,7 @@ Framework integrations are available for:
 - **Qoder CLI plugin** — Tool Ready, command rewriting, and response compression via Qoder's native hook system.
 - **Claude Code plugin** — RTK command rewriting, response/TOON compression, and Tool Ready via Claude Code's official plugin marketplace.
 - **Codex plugin** — response compression, TOON encoding, Tool Ready, and command rewriting via Codex's native hook system.
+- **CodeBuddy plugin** — Tool Ready and RTK rewriting through `PreToolUse`, plus model-visible response/TOON replacement through `PostToolUse.updatedToolOutput` (verified with CodeBuddy Code CLI 2.135.0).
 - **OpenCode plugin** — schema/response/TOON compression, Tool Ready, and command rewriting via OpenCode's local plugin API.
 
 ## Features
@@ -37,6 +38,7 @@ Framework integrations are available for:
 | Qoder CLI plugin | — | Tool Ready ✅, Command rewriting ✅, Response compression ✅ |
 | Claude Code plugin | — | Tool Ready ✅, Command rewriting ✅, Response compression ✅, TOON ✅ |
 | Codex plugin | — | Tool Ready ✅, Command rewriting ✅, Response compression ✅, TOON ✅ |
+| CodeBuddy plugin | CLI 2.135.0 verified | Tool Ready ✅, Command rewriting ✅, Response compression ✅, TOON ✅, Schema compression ⏳ |
 | OpenCode plugin | — | Tool Ready ✅, Command rewriting ✅, Schema compression ✅, Response compression ✅, TOON ✅ |
 | Zero runtime deps | — | Pure Rust, single static binary |
 
@@ -450,6 +452,28 @@ The plugin registers hooks at four Codex events, covering four strategies:
 make codex-install
 ```
 
+## CodeBuddy Plugin
+
+The adapter uses CodeBuddy's native plugin Hook API. It translates the shared
+Tokenless PreToolUse output to CodeBuddy's protocol instead of duplicating core
+logic:
+
+| Strategy | Event | Action | Status |
+|---|---|---|---|
+| Tool Ready | `PreToolUse` | Blocks unavailable tools with CodeBuddy's `permissionDecision: deny` | ✅ Active |
+| Command rewriting | `PreToolUse` | Maps RTK output to CodeBuddy's `modifiedInput` | ✅ Active |
+| Session check | `SessionStart` | Reports missing Tokenless runtime binaries, without blocking startup | ✅ Active |
+| Response + TOON compression | `PostToolUse` | Replaces model-visible tool output through `updatedToolOutput` (verified with CodeBuddy Code CLI 2.135.0) | ✅ Active |
+| Schema compression | — | No documented before-model tool-definition mutation event | ⏳ Blocked |
+
+Install from source and reload CodeBuddy plugins:
+
+```bash
+make codebuddy-install
+```
+
+Then run `/reload-plugins` in CodeBuddy or restart the application.
+
 ## OpenCode Plugin
 
 The local plugin uses OpenCode's mutable tool hooks, so compressed output
@@ -502,6 +526,8 @@ The installer creates a `tokenless.js` symbolic link in OpenCode's global
 | `make claude-code-uninstall` | Remove Claude Code plugin |
 | `make codex-install` | Install Codex plugin |
 | `make codex-uninstall` | Remove Codex plugin |
+| `make codebuddy-install` | Install CodeBuddy plugin |
+| `make codebuddy-uninstall` | Remove CodeBuddy plugin |
 | `make opencode-install` | Install OpenCode local plugin |
 | `make opencode-uninstall` | Remove OpenCode local plugin |
 | `make setup` | Full setup: build + install + all adapters |

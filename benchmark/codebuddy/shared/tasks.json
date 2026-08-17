@@ -1,0 +1,35 @@
+{
+  "suite": "codebuddy-tokenless-tool-ab",
+  "version": 1,
+  "description": "Deterministic tool-output A/B cases for the CodeBuddy Tokenless adapter.",
+  "tasks": [
+    {
+      "id": "git-history",
+      "intent": "Understand recent repository history and changed-file summaries.",
+      "raw": ["git", "log", "--all", "--stat", "--oneline"],
+      "rtk": ["rtk", "git", "log", "--all", "--stat", "--oneline"],
+      "quality_check": "recent_commits"
+    },
+    {
+      "id": "working-diff",
+      "intent": "Review the current tracked working-tree changes.",
+      "raw": ["git", "diff", "HEAD"],
+      "rtk": ["rtk", "git", "diff", "HEAD"],
+      "quality_check": "changed_files"
+    },
+    {
+      "id": "repository-map",
+      "intent": "Build a compact map of the repository and its dominant file types.",
+      "raw": ["find", ".", "-type", "f"],
+      "rtk": ["rtk", "find", ".", "-type", "f"],
+      "quality_check": "repository_map"
+    },
+    {
+      "id": "hook-search",
+      "intent": "Find all references to the Hook lifecycle names used by adapters.",
+      "raw": ["rg", "-n", "PreToolUse|PostToolUse|SessionStart", "."],
+      "rtk": ["rtk", "rg", "-n", "PreToolUse|PostToolUse|SessionStart", "."],
+      "quality_check": "exact_output"
+    }
+  ]
+}

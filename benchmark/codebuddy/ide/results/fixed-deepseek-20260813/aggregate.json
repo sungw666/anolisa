@@ -1,0 +1,80 @@
+{
+  "surface": "codebuddy-ide",
+  "runtime": {
+    "name": "CodeBuddy CN IDE",
+    "version": "4.11.0"
+  },
+  "status": "official_fixed_model_ab",
+  "date": "2026-08-13",
+  "model": {
+    "ui_label": "Deepseek-V4-Pro-0813",
+    "log_id": "deepseek-v4-pro-ioa",
+    "verified_runs": 6,
+    "auto_runs_included": 0
+  },
+  "repository": {
+    "head": "3a262d2866e03ce702ab23ba7d2067fd48f6e6d4",
+    "file_count": 506,
+    "workspace_changed_during_ab": false
+  },
+  "prompt": "Read-only benchmark. Do not modify files. In your FIRST model response, issue these four execute_command tool calls together in the same response so they run concurrently; do not wait for any result before issuing the next call: 1) git log --all --stat --oneline 2) git diff HEAD 3) find . -type f 4) grep -rnE 'PreToolUse|PostToolUse|SessionStart' . Do not issue any extra command unless required to answer accurately. Then report: latest five commit hashes; tracked changed files; main directories and file types; whether all three hook names were found.",
+  "conditions": {
+    "tokenless_off": {
+      "runs": [
+        {"file": "off-1.json", "total_api_tokens": 87288, "steps": 3, "tool_calls": 6, "score": "3/3"},
+        {"file": "off-2.json", "total_api_tokens": 88672, "steps": 3, "tool_calls": 5, "score": "3/3"},
+        {"file": "off-3.json", "total_api_tokens": 86911, "steps": 3, "tool_calls": 5, "score": "3/3"}
+      ],
+      "median": {
+        "total_api_tokens": 87288,
+        "input_tokens": 85396,
+        "output_tokens": 1918,
+        "fresh_plus_output_tokens": 11488,
+        "final_context_tokens": 32920,
+        "steps": 3,
+        "tool_calls": 5,
+        "model_duration_ms": 26742,
+        "credit": 0.62
+      }
+    },
+    "tokenless_on": {
+      "runs": [
+        {"file": "on-1.json", "total_api_tokens": 52443, "steps": 2, "tool_calls": 4, "score": "3/3"},
+        {"file": "on-2.json", "total_api_tokens": 52402, "steps": 2, "tool_calls": 4, "score": "3/3"},
+        {"file": "on-3.json", "total_api_tokens": 52958, "steps": 2, "tool_calls": 4, "score": "3/3"}
+      ],
+      "median": {
+        "total_api_tokens": 52443,
+        "input_tokens": 51103,
+        "output_tokens": 1340,
+        "fresh_plus_output_tokens": 8158,
+        "final_context_tokens": 29655,
+        "steps": 2,
+        "tool_calls": 4,
+        "model_duration_ms": 16862,
+        "credit": 0.43
+      }
+    }
+  },
+  "median_change_percent": {
+    "total_api_tokens": -39.92,
+    "input_tokens": -40.16,
+    "output_tokens": -30.14,
+    "fresh_plus_output_tokens": -28.99,
+    "final_context_tokens": -9.92,
+    "steps": -33.33,
+    "tool_calls": -20.0,
+    "model_duration_ms": -36.95,
+    "credit": -30.65
+  },
+  "quality": {
+    "off": "3/3 in all three runs",
+    "on": "3/3 in all three runs",
+    "observed_regression": false
+  },
+  "interpretation": {
+    "primary_effect": "Tokenless preserved enough evidence to avoid the recovery model step and recovery commands seen in every OFF run.",
+    "cold_cache_warning": "Runs were grouped OFF then ON, so cache-miss metrics are secondary; total_api_tokens is the primary comparison.",
+    "production_claim": "Promising local evidence, not a universal production guarantee; expand to at least five interleaved pairs."
+  }
+}

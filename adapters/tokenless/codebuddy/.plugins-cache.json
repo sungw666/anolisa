@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "marketplaceName": "anolisa-tokenless",
+  "manifestMtime": 1786713290000,
+  "createdAt": 1786970355103,
+  "plugins": [
+    {
+      "name": "tokenless",
+      "version": "0.7.5",
+      "source": "./",
+      "description": "ANOLISA Tokenless for CodeBuddy — RTK, response/TOON compression, Stash, and Tool Ready",
+      "category": "productivity",
+      "marketplaceName": "anolisa-tokenless",
+      "installedPath": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/",
+      "_capabilitiesLoaded": true,
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "*",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy//hooks/run-hook.py\" tool-ready",
+                "timeout": 15,
+                "pluginRoot": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/"
+              }
+            ]
+          },
+          {
+            "matcher": "Bash|Shell|terminal|run_shell_command|exec|process",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy//hooks/run-hook.py\" rewrite",
+                "timeout": 10,
+                "pluginRoot": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/"
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "matcher": "^(?!(?:Read|Glob|Grep|Lsp|NotebookRead)$).+",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy//hooks/run-hook.py\" compress-response",
+                "timeout": 15,
+                "pluginRoot": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/"
+              }
+            ]
+          }
+        ],
+        "PostToolUseFailure": [
+          {
+            "matcher": "*",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy//hooks/run-hook.py\" classify-failure",
+                "timeout": 10,
+                "pluginRoot": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/"
+              }
+            ]
+          }
+        ],
+        "SessionStart": [
+          {
+            "matcher": "startup|resume|clear|compact",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy//hooks/run-hook.py\" check",
+                "timeout": 5,
+                "pluginRoot": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/"
+              }
+            ]
+          }
+        ]
+      },
+      "author": {
+        "name": "ANOLISA"
+      },
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/alibaba/anolisa/tree/main/src/tokenless",
+      "keywords": [
+        "token-optimization",
+        "rtk",
+        "response-compression",
+        "toon",
+        "tool-ready",
+        "codebuddy"
+      ],
+      "sourcePath": "./",
+      "configPath": "/Users/gwsun/Volumes/itfs/019f64f3-3e0e-7efd-bf30-f621633c30dc/tokenLess/adapters/tokenless/codebuddy/.claude-plugin/plugin.json",
+      "status": "enabled"
+    }
+  ]
+}

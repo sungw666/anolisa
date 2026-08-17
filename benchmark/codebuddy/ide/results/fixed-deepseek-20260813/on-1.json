@@ -1,0 +1,66 @@
+{
+  "surface": "codebuddy-ide",
+  "runtime": {
+    "name": "CodeBuddy CN IDE",
+    "version": "4.11.0"
+  },
+  "run_id": "fde887f8a26044427443ac579ab23699",
+  "log": "/Users/gwsun/Library/Application Support/CodeBuddy CN/logs/20260813T191221/window1/exthost/Tencent-Cloud.coding-copilot/腾讯云代码助手.log",
+  "model": {
+    "label": "Deepseek-V4-Pro-0813",
+    "id": "deepseek-v4-pro-ioa"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "timestamp": "2026-08-13 19:13:31.871",
+      "duration_ms": 6210,
+      "usage": {
+        "inputTokens": 22425,
+        "outputTokens": 363,
+        "totalTokens": 22788,
+        "cacheTokens": 14208,
+        "cachedWriteTokens": 0,
+        "cachedMissTokens": 8217,
+        "lastTokens": 22788,
+        "credit": 0.38,
+        "thinkingTokens": 23
+      }
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-08-13 19:13:42.524",
+      "duration_ms": 10652,
+      "usage": {
+        "inputTokens": 28678,
+        "outputTokens": 977,
+        "totalTokens": 29655,
+        "cacheTokens": 22400,
+        "cachedWriteTokens": 0,
+        "cachedMissTokens": 6278,
+        "lastTokens": 29655,
+        "credit": 0.35,
+        "thinkingTokens": 456
+      }
+    }
+  ],
+  "commands": [
+    "/Users/gwsun/.local/bin/rtk git log --all --stat --oneline",
+    "/Users/gwsun/.local/bin/rtk git diff HEAD",
+    "/Users/gwsun/.local/bin/rtk find . -type f",
+    "/Users/gwsun/.local/bin/rtk grep -rnE 'PreToolUse|PostToolUse|SessionStart' ."
+  ],
+  "summary": {
+    "step_count": 2,
+    "model_duration_ms": 16862,
+    "tool_call_count": 4,
+    "input_tokens": 51103,
+    "output_tokens": 1340,
+    "total_api_tokens": 52443,
+    "cache_tokens": 36608,
+    "cache_miss_tokens": 14495,
+    "fresh_plus_output_tokens": 15835,
+    "final_context_tokens": 29655,
+    "credit": 0.73
+  }
+}

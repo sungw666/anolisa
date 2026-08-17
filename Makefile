@@ -28,6 +28,7 @@ ADAPTER_TEMPLATES := \
     $(ADAPTER_SRC_DIR)/qoder/.qoder-plugin/plugin.json \
     $(ADAPTER_SRC_DIR)/claude-code/.claude-plugin/plugin.json \
     $(ADAPTER_SRC_DIR)/codex/.codex-plugin/plugin.json \
+    $(ADAPTER_SRC_DIR)/codebuddy/.claude-plugin/plugin.json \
     $(ADAPTER_SRC_DIR)/qwencode/qwen-extension.json
 # Canonical RPM/raw component contract — kept separate from the adapter
 # payload tree and stamped from the workspace version before packaging.
@@ -51,6 +52,7 @@ NATIVE_NPM_INPUT_DIR := $(CURDIR)/target/npm-prebuilt/$(NATIVE_NPM_TARGET)
         qoder-install qoder-uninstall \
         claude-code-install claude-code-uninstall \
         codex-install codex-uninstall \
+        codebuddy-install codebuddy-uninstall \
         opencode-install opencode-uninstall \
         qwencode-install qwencode-uninstall \
         setup help \
@@ -110,6 +112,10 @@ $(ADAPTER_SRC_DIR)/claude-code/.claude-plugin/plugin.json: \
 
 $(ADAPTER_SRC_DIR)/codex/.codex-plugin/plugin.json: $(ADAPTER_SRC_DIR)/codex/.codex-plugin/plugin.json.in Cargo.toml
 	@echo "==> Generating codex/.codex-plugin/plugin.json (version=$(VERSION))..."
+	sed 's/@VERSION@/$(VERSION)/g' $< > $@
+
+$(ADAPTER_SRC_DIR)/codebuddy/.claude-plugin/plugin.json: $(ADAPTER_SRC_DIR)/codebuddy/.claude-plugin/plugin.json.in Cargo.toml
+	@echo "==> Generating codebuddy/.claude-plugin/plugin.json (version=$(VERSION))..."
 	sed 's/@VERSION@/$(VERSION)/g' $< > $@
 
 $(ADAPTER_SRC_DIR)/qwencode/qwen-extension.json: \
@@ -195,6 +201,7 @@ test-integration:
 	python3 tests/test_hermes_plugin_import.py
 	python3 tests/test_rewrite_hook.py
 	python3 tests/test_resolve_agent_id.py
+	python3 tests/test-codebuddy-adapter.py
 
 test-adapters: build-openclaw-plugin
 	@echo "==> Testing openclaw RTK context propagation..."
@@ -204,6 +211,8 @@ test-adapters: build-openclaw-plugin
 	@echo "==> Testing OpenCode adapter..."
 	bash tests/test-opencode-adapter-install.sh
 	node tests/test-opencode-plugin.mjs
+	@echo "==> Testing CodeBuddy adapter installer..."
+	bash tests/test-codebuddy-adapter-install.sh
 
 # These targets only assemble the prebuilt BIN_DIR/{tokenless,rtk,toon} files
 # into the portable raw-package contract maintained by this component.
@@ -274,9 +283,9 @@ ADAPTER_ENV = ANOLISA_PREFIX=$(HOME)/.local \
               ANOLISA_COMPONENT=tokenless \
               ANOLISA_VERSION=$(VERSION)
 
-adapter-install: cosh-extension-install openclaw-install hermes-install qoder-install claude-code-install codex-install opencode-install qwencode-install
+adapter-install: cosh-extension-install openclaw-install hermes-install qoder-install claude-code-install codex-install codebuddy-install opencode-install qwencode-install
 
-adapter-uninstall: cosh-extension-uninstall openclaw-uninstall hermes-uninstall qoder-uninstall claude-code-uninstall codex-uninstall opencode-uninstall qwencode-uninstall
+adapter-uninstall: cosh-extension-uninstall openclaw-uninstall hermes-uninstall qoder-uninstall claude-code-uninstall codex-uninstall codebuddy-uninstall opencode-uninstall qwencode-uninstall
 
 adapter-scan:
 	@echo "=== Tokenless Adapter Manifest ==="
@@ -365,6 +374,18 @@ codex-uninstall:
 	@echo "==> Uninstalling Codex plugin..."
 	@$(ADAPTER_ENV) ANOLISA_TARGET=codex bash $(CODEX_ADAPTER_DIR)/scripts/uninstall.sh
 
+# --- CodeBuddy ---
+CODEBUDDY_ADAPTER_DIR = $(SHARE_DIR)/codebuddy
+
+codebuddy-install:
+	@echo "==> Installing CodeBuddy plugin..."
+	@$(ADAPTER_ENV) ANOLISA_TARGET=codebuddy bash $(CODEBUDDY_ADAPTER_DIR)/scripts/detect.sh || true
+	@$(ADAPTER_ENV) ANOLISA_TARGET=codebuddy bash $(CODEBUDDY_ADAPTER_DIR)/scripts/install.sh
+
+codebuddy-uninstall:
+	@echo "==> Uninstalling CodeBuddy plugin..."
+	@$(ADAPTER_ENV) ANOLISA_TARGET=codebuddy bash $(CODEBUDDY_ADAPTER_DIR)/scripts/uninstall.sh
+
 # --- OpenCode ---
 OPENCODE_ADAPTER_DIR = $(SHARE_DIR)/opencode
 
@@ -404,7 +425,7 @@ setup: install adapter-install
 	@echo "  Adapter (FHS):"
 	@echo "    $(SHARE_DIR)/"
 	@echo "  Registered:"
-	@echo "    cosh, openclaw, hermes, qoder, claude-code, codex, opencode, qwencode"
+	@echo "    cosh, openclaw, hermes, qoder, claude-code, codex, codebuddy, opencode, qwencode"
 	@echo ""
 	@echo "Verify:"
 	@echo "  tokenless --version"
@@ -477,7 +498,7 @@ help:
 	@echo "  fmt               Format code"
 	@echo "  clean             Clean build artifacts"
 	@echo "  adapter-scan      List registered adapter capabilities"
-	@echo "  adapter-install   Register all adapters (cosh+openclaw+hermes+qoder+claude-code+codex+opencode+qwencode)"
+	@echo "  adapter-install   Register all adapters (cosh+openclaw+hermes+qoder+claude-code+codex+codebuddy+opencode+qwencode)"
 	@echo "  adapter-uninstall Unregister all adapters"
 	@echo "  cosh-extension-install  Install cosh extension"
 	@echo "  cosh-extension-uninstall Uninstall cosh extension"

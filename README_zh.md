@@ -59,6 +59,7 @@ tokenless 只优化**工具调用响应**进入 LLM 上下文前的冗余，不�
 - **Qoder CLI 插件** — Tool Ready + 命令重写 + 响应压缩
 - **Claude Code 插件** — Tool Ready + 命令重写 + 响应压缩 + TOON
 - **Codex 插件** — Tool Ready + 命令重写 + 响应压缩 + TOON
+- **CodeBuddy 插件** — 通过 `PreToolUse` 提供 Tool Ready 和 RTK 命令重写，通过 `PostToolUse.updatedToolOutput` 真正替换模型可见结果并启用响应/TOON 压缩（已验证 CodeBuddy Code CLI 2.135.0）
 - **OpenCode 插件** — Tool Ready + 命令重写 + Schema/响应压缩 + TOON
 
 ## 快速开始

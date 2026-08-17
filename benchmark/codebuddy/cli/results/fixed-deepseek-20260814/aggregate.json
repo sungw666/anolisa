@@ -1,0 +1,38 @@
+{
+  "surface": "codebuddy-cli",
+  "runtime": {
+    "name": "CodeBuddy Code CLI",
+    "version": "2.136.0"
+  },
+  "date": "2026-08-14",
+  "model": {
+    "id": "deepseek-v4-pro-ioa"
+  },
+  "comparison": "mcp-envelope-fix-before-vs-after",
+  "model_calls_per_run": 2,
+  "before": {
+    "total_tokens": 51509,
+    "input_tokens": 51416,
+    "output_tokens": 93,
+    "tool_output_chars": 8117,
+    "tool_output_sentinel_count": 100,
+    "model_answer": "MCP_SECRET_SENTINEL_VISIBLE=yes"
+  },
+  "after": {
+    "total_tokens": 49327,
+    "input_tokens": 49226,
+    "output_tokens": 101,
+    "tool_output_chars": 1724,
+    "tool_output_sentinel_count": 0,
+    "model_answer": "MCP_SECRET_SENTINEL_VISIBLE=no"
+  },
+  "saved": {
+    "total_tokens": 2182,
+    "total_percent": 4.24,
+    "input_tokens": 2190,
+    "input_percent": 4.26,
+    "tool_output_chars": 6393,
+    "tool_output_percent": 78.76
+  },
+  "scope": "Single-pair protocol validation, not a production OFF/ON benchmark"
+}
