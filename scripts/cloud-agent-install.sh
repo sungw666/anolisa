@@ -61,10 +61,14 @@ fi
 uv --version
 
 # ── 4. copilot-shell (TypeScript) ────────────────────────────────────────────
-# Build the workspace packages so @copilot-shell/core resolves for the cli
-# test suites (they import the built package, not the sources).
+# `npm run build` runs `generate` (emits generated/git-commit.js) before
+# building the workspace packages; build:packages alone fails on a fresh
+# checkout because the generated module does not exist yet. Building the
+# packages makes @copilot-shell/core resolvable for the cli test suites (they
+# import the built package, not the sources). `make build` then produces the
+# distributable bundle.
 log "copilot-shell: install deps and build workspace packages"
-( cd src/copilot-shell && make deps-ci && npm run build:packages && make build )
+( cd src/copilot-shell && make deps-ci && npm run build && make build )
 
 # ── 5. tokenless (Rust + TS plugin) ──────────────────────────────────────────
 log "tokenless: build"
